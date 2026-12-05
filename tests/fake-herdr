@@ -1,15 +1,15 @@
 #!/bin/bash
-# テスト用の herdr の代役。$FAKE_DIR/agents.tsv（端末ID・ペインID・エージェント名）を一覧として返し、
+# テスト用の herdr の代役。$FAKE_DIR/agents.tsv（端末ID・ペインID・エージェント名・作業フォルダ）を一覧として返し、
 # 送られた名前を $FAKE_DIR/shown/ペインID に覚える。
 case "$1 $2" in
   "agent list")
     [ -f "$FAKE_DIR/fail" ] && exit 1
     [ -f "$FAKE_DIR/broken" ] && { echo '{"error": "x"}'; exit 0; }
-    while IFS=$'\t' read -r term pane agent; do
+    while IFS=$'\t' read -r term pane agent cwd; do
       [ -n "$term" ] || continue
       shown=$(cat "$FAKE_DIR/shown/$pane" 2>/dev/null)
-      jq -n --arg t "$term" --arg p "$pane" --arg a "$agent" --arg s "$shown" \
-        '{terminal_id: $t, pane_id: $p, agent: $a} + (if $s == "" then {} else {display_agent: $s} end)'
+      jq -n --arg t "$term" --arg p "$pane" --arg a "$agent" --arg s "$shown" --arg c "$cwd" \
+        '{terminal_id: $t, pane_id: $p, agent: $a} + (if $c == "" then {} else {cwd: $c} end) + (if $s == "" then {} else {display_agent: $s} end)'
     done <"$FAKE_DIR/agents.tsv" | jq -s '{result: {agents: .}}'
     ;;
   "pane report-metadata")

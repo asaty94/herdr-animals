@@ -8,6 +8,7 @@ A [herdr](https://herdr.dev) plugin that adds an animal emoji to each agent name
 - No two running agents share the same animal.
 - An agent keeps its animal for as long as it runs.
 - When there are not enough animals, 🐾 is shown instead.
+- Claude Code agents also show their model, like `🐶 claude(opus5-5)`.
 
 ## Requirements
 
@@ -65,6 +66,14 @@ herdr server reload-config
 - Reordering the list does not change animals that are already assigned. Only agents whose animal you unchecked get a new one.
 - When every animal is in use, the agent gets 🐾. It keeps 🐾 even after an animal becomes free. Saving in the pick screen gives free animals to agents showing 🐾.
 - If you uncheck every animal, agent names go back to normal.
+
+## Claude Code model
+
+For Claude Code, the model of its latest reply is added after the name: `claude-opus-5-5` is shown as `🐶 claude(opus5-5)`.
+
+- The model is read from Claude Code's conversation log for the pane's working folder (`~/.claude/projects/`, or `$CLAUDE_CONFIG_DIR/projects/`).
+- Until the first reply, only the name is shown. After you switch models with `/model`, the name changes with the next reply.
+- If several Claude Code sessions run in the same folder, all of them show the model of the most recently written log.
 
 ## Configuration file
 

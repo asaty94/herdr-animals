@@ -5,6 +5,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export FAKE_DIR="$tmp/fake" HERDR_BIN_PATH="$PWD/tests/fake-herdr" HERDR_PLUGIN_ROOT="$PWD"
 export HERDR_PLUGIN_CONFIG_DIR="$tmp/config" HERDR_PLUGIN_STATE_DIR="$tmp/state" HERDR_PLUGIN_ID=test.animals
+export CLAUDE_CONFIG_DIR="$tmp/claude"
 mkdir -p "$FAKE_DIR/shown" "$HERDR_PLUGIN_CONFIG_DIR"
 fail=0
 
@@ -85,6 +86,29 @@ agents 't7\tp7\tclaude\n'
 run
 check "設定がなければ、一覧の先頭から作る" "$(shown p7)" "🐶 claude"
 check "作った設定は 12 匹" "$(sed 's/#.*//' "$HERDR_PLUGIN_CONFIG_DIR/animals.conf" | grep -v overflow | wc -w | tr -d ' ')" "12"
+
+# Claude Code のモデル。会話の記録（作業フォルダごと）のいちばん新しい応答から読む。
+said() { # 作業フォルダ 記録の名前 モデル...
+  local dir="$CLAUDE_CONFIG_DIR/projects/$(printf '%s' "$1" | sed 's/[^A-Za-z0-9]/-/g')" file=$2 model
+  mkdir -p "$dir"
+  shift 2
+  for model in "$@"; do
+    jq -cn --arg m "$model" '{type: "assistant", message: {model: $m}}' >>"$dir/$file.jsonl"
+    echo '{"type":"user"}' >>"$dir/$file.jsonl"
+  done
+}
+said /work/a.b s1 claude-sonnet-4-5-20250929 claude-opus-5-5 '<synthetic>'
+agents 't7\tp7\tclaude\t/work/a.b\nt8\tp8\tkiro\t/work/a.b\nt9\tp9\tclaude\t/work/none\n'
+run
+check "Claude Code はモデルを名前の後ろに付ける" "$(shown p7)" "🐶 claude(opus5-5)"
+check "Claude Code 以外にはモデルを付けない" "$(shown p8)" "🐱 kiro"
+check "記録がなければモデルを付けない" "$(shown p9)" "🐼 claude"
+sleep 1
+said /work/a.b s2 claude-haiku-4-5
+run
+check "モデルが変わったら名前を直す" "$(shown p7)" "🐶 claude(haiku4-5)"
+agents 't7\tp7\tclaude\n'
+run
 
 # 選ぶ画面。キー入力を流し込み、保存された設定を見る。
 chosen() { sed -e 's/#.*//' -e '/^overflow/d' -e '/^$/d' "$HERDR_PLUGIN_CONFIG_DIR/animals.conf"; }
