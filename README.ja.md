@@ -8,7 +8,7 @@
 - 動いているエージェントどうしで動物は重ならない。
 - エージェントが動いている間、動物は変わらない。
 - 動物が足りなくなったら、動物の代わりに 🐾 を付ける。
-- Claude Code には、`🐶 claude(opus5-5)` のようにモデルも付ける。
+- Claude Code・Codex・kiro-cli には、`🐶 claude(opus5-5/high)` のようにモデルと effort も付ける。
 
 ## 必要なもの
 
@@ -67,13 +67,21 @@ herdr server reload-config
 - 動物がすべて使われているときは 🐾 が付く。あとで動物が空いても 🐾 のまま。画面で動物を選び直して保存すると、🐾 のエージェントにも空いている動物が付く。
 - チェックをすべて外すと、元の名前に戻る。
 
-## Claude Code のモデル
+## モデルと effort
 
-Claude Code は、いちばん新しい応答のモデルを名前の後ろに付ける。`claude-opus-5-5` なら `🐶 claude(opus5-5)` になる。
+Claude Code・Codex・kiro-cli は、いちばん新しい応答のモデルと effort を名前の後ろに付ける。`🐶 claude(opus5-5/high)`、`🐶 codex(gpt-5.5/xhigh)` のようになる。
 
-- モデルは、ペインの作業フォルダに対応する Claude Code の会話の記録（`~/.claude/projects/`、または `$CLAUDE_CONFIG_DIR/projects/`）から読む。
-- 最初の応答までは、名前だけを出す。`/model` でモデルを変えたら、次の応答で名前が変わる。
-- 同じフォルダで複数の Claude Code が動いているときは、どれも最後に書かれた記録のモデルになる。
+- モデルの ID は記録のまま出す。ただし、先頭の `claude-` と末尾の日付は省く。`claude-opus-5-5` は `opus5-5`、`gpt-5` は `gpt-5` のまま。
+- effort が分からないときは、`🐶 claude(opus5-5)` のようにモデルだけを出す。最初の応答までは、名前だけを出す。モデルや effort を変えたら、次の応答で名前が変わる。
+- ペインの作業フォルダに対応する、各道具の記録から読む。
+
+| エージェント | 記録 |
+|---|---|
+| Claude Code | `~/.claude/projects/`（または `$CLAUDE_CONFIG_DIR/projects/`） |
+| Codex | `~/.codex/sessions/`（または `$CODEX_HOME/sessions/`）の、30 日以内のもの |
+| kiro-cli | `~/.kiro/sessions/cli/`（または `$KIRO_HOME/sessions/cli/`）、なければ kiro-cli の `data.sqlite3`。kiro-cli は記録の形を公開していないため、実物では確かめていない。effort は出ないことがある |
+
+- 同じフォルダで同じ道具のセッションが複数動いているときは、どれも最後に書かれた記録のモデルになる。
 
 ## 設定ファイル
 
