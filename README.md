@@ -8,7 +8,7 @@ A [herdr](https://herdr.dev) plugin that adds an animal emoji to each agent name
 - No two running agents share the same animal.
 - An agent keeps its animal for as long as it runs.
 - When there are not enough animals, 🐾 is shown instead.
-- Claude Code agents also show their model, like `🐶 claude(opus5-5)`.
+- Claude Code, Codex and kiro-cli agents also show their model and effort, like `🐶 claude(opus5-5/high)`.
 
 ## Requirements
 
@@ -67,13 +67,21 @@ herdr server reload-config
 - When every animal is in use, the agent gets 🐾. It keeps 🐾 even after an animal becomes free. Saving in the pick screen gives free animals to agents showing 🐾.
 - If you uncheck every animal, agent names go back to normal.
 
-## Claude Code model
+## Model and effort
 
-For Claude Code, the model of its latest reply is added after the name: `claude-opus-5-5` is shown as `🐶 claude(opus5-5)`.
+For Claude Code, Codex and kiro-cli, the model and effort of the latest reply are added after the name, like `🐶 claude(opus5-5/high)` or `🐶 codex(gpt-5.5/xhigh)`.
 
-- The model is read from Claude Code's conversation log for the pane's working folder (`~/.claude/projects/`, or `$CLAUDE_CONFIG_DIR/projects/`).
-- Until the first reply, only the name is shown. After you switch models with `/model`, the name changes with the next reply.
-- If several Claude Code sessions run in the same folder, all of them show the model of the most recently written log.
+- The model id is shown as recorded, except that a leading `claude-` and a trailing date are removed: `claude-opus-5-5` is shown as `opus5-5`, and `gpt-5` stays `gpt-5`.
+- If the effort is not known, only the model is shown, like `🐶 claude(opus5-5)`. Until the first reply, only the name is shown. After you switch the model or effort, the name changes with the next reply.
+- They are read from each tool's records for the pane's working folder:
+
+| Agent | Records |
+|---|---|
+| Claude Code | `~/.claude/projects/` (or `$CLAUDE_CONFIG_DIR/projects/`) |
+| Codex | `~/.codex/sessions/` (or `$CODEX_HOME/sessions/`), from the last 30 days |
+| kiro-cli | `~/.kiro/sessions/cli/` (or `$KIRO_HOME/sessions/cli/`), then kiro-cli's `data.sqlite3`. kiro-cli does not document its records, so this has not been tested with kiro-cli itself, and its effort may not be shown |
+
+- If several sessions of the same tool run in the same folder, all of them show the model of the most recently written record.
 
 ## Configuration file
 

@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 0.4.0
+
+- モデルに加えて effort も付ける（例: `🐶 claude(opus5-5/high)`）。
+- Codex と kiro-cli にも、記録から読んだモデルと effort を付ける（例: `🐶 codex(gpt-5.5/xhigh)`）。kiro-cli は実物では確かめていない。
+
 ## 0.3.0
 
 - Claude Code のエージェント名に、会話の記録から読んだモデルを付ける（例: `🐶 claude(opus5-5)`）。
